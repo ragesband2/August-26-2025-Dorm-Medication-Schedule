@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dorm Medication Schedule</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f5f7fa;
+            margin: 0;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        header {
+            background-color: #4a6da7;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        h1 {
+            margin: 0;
+            font-size: 24px;
+        }
+        
+        .med-list {
+            padding: 20px;
+        }
+        
+        .med-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .med-item:hover {
+            background-color: #f9f9f9;
+            transform: translateX(5px);
+        }
+        
+        .med-icon {
+            width: 50px;
+            height: 50px;
+            background-color: #e3f2fd;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            font-size: 20px;
+            color: #1976d2;
+        }
+        
+        .med-details {
+            flex-grow: 1;
+        }
+        
+        .med-name {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        
+        .med-instructions {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            background-color: #ccc;
+            border-radius: 50%;
+            margin-left: 10px;
+        }
+        
+        .status-indicator.active {
+            background-color: #4caf50;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 15px;
+            color: #888;
+            font-size: 12px;
+        }
+        
+        @media (max-width: 600px) {
+            .med-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .med-icon {
+                margin-bottom: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🏥 Dorm Medication Schedule</h1>
+        </header>
+        
+        <div class="med-list" id="medList">
+            <!-- Medication items will be generated here -->
+        </div>
+        
+        <footer>
+            Click any item to hear instructions with sound effects
+        </footer>
+    </div>
+
+    <script>
+        // Medication data
+        const medications = [
+            {
+                name: "Lapel Mic",
+                icon: "🎤",
+                instructions: "For lost voice",
+                time: ""
+            },
+            {
+                name: "Levothyroxine Tablet",
+                icon: "💊",
+                instructions: "Take at 8 AM daily",
+                time: "8:00 AM"
+            },
+            {
+                name: "Vitamin C Tablet",
+                icon: "🍊",
+                instructions: "",
+                time: ""
+            },
+            {
+                name: "Folic Acid Tablet",
+                icon: "🌱",
+                instructions: "",
+                time: ""
+            },
+            {
+                name: "Calcium Tablet",
+                icon: "🥛",
+                instructions: "",
+                time: ""
+            },
+            {
+                name: "Dermatix Ultra",
+                icon: "🧴",
+                instructions: "Apply on neck before shower, afternoon application, and before sleep",
+                time: ""
+            },
+            {
+                name: "Jackson Pratt Drain",
+                icon: "💧",
+                instructions: "Apply before shower, afternoon application, and before sleep",
+                time: ""
+            },
+            {
+                name: "Cotton Buds",
+                icon: "🧼",
+                instructions: "",
+                time: ""
+            },
+            {
+                name: "Masters Facial Cleanser",
+                icon: "🧴",
+                instructions: "",
+                time: ""
+            },
+            {
+                name: "Bulak",
+                icon: "🌿",
+                instructions: "",
+                time: ""
+            },
+            {
+                name: "Zipper Neck Support",
+                icon: "👔",
+                instructions: "Always wear before school for neck support",
+                time: ""
+            }
+        ];
+
+        // Generate medication list
+        function renderMedications() {
+            const medList = document.getElementById('medList');
+            
+            medications.forEach((med, index) => {
+                const medItem = document.createElement('div');
+                medItem.className = 'med-item';
+                medItem.dataset.index = index;
+                
+                medItem.innerHTML = `
+                    <div class="med-icon">${med.icon}</div>
+                    <div class="med-details">
+                        <div class="med-name">${med.name}</div>
+                        <div class="med-instructions">${med.instructions}</div>
+                    </div>
+                    ${med.time ? `<div class="time-label">${med.time}</div>` : ''}
+                    <div class="status-indicator"></div>
+                `;
+                
+                medList.appendChild(medItem);
+            });
+        }
+
+        // Initialize speech synthesis
+        let synth = window.speechSynthesis;
+
+        // Play sound effect
+        function playSoundEffect() {
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
+            oscillator.frequency.exponentialRampToValueAtTime(400, audioContext.currentTime + 0.3);
+            
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.3);
+        }
+
+        // Speak text with sound effects
+        function speakText(text) {
+            playSoundEffect(); // Play sound effect
+            
+            setTimeout(() => {
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.rate = 0.9;
+                utterance.pitch = 1.1;
+                utterance.volume = 0.9;
+                
+                // Add voice characteristics
+                utterance.voice = synth.getVoices().find(voice => 
+                    voice.name.includes('Google UK English Female') || 
+                    voice.name.includes('Filipino')
+                ) || synth.getVoices()[0];
+                
+                synth.speak(utterance);
+            }, 300); // Delay speech slightly after sound effect
+        }
+
+        // Handle clicks on medication items
+        function setupClickHandlers() {
+            document.querySelectorAll('.med-item').forEach(item => {
+                item.addEventListener('click', () => {
+                    const index = parseInt(item.dataset.index);
+                    const med = medications[index];
+                    
+                    // Highlight active item
+                    document.querySelectorAll('.med-item').forEach(i => i.classList.remove('active'));
+                    item.classList.add('active');
+                    
+                    // Speak instructions
+                    speakText(`${med.name}. ${med.instructions}`);
+                });
+            });
+        }
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', () => {
+            renderMedications();
+            setupClickHandlers();
+            
+            // Load voices
+            if (synth.onvoiceschanged !== undefined) {
+                synth.onvoiceschanged = () => {};
+            }
+        });
+
+        // Add some visual feedback for accessibility
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && document.activeElement.classList.contains('med-item')) {
+                document.activeElement.click();
+            }
+        });
+    </script>
+</body>
+</html>
